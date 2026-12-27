@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, UseGuards, UploadedFile, UseInterceptors, BadRequestException } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, UploadedFile, UseInterceptors, BadRequestException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import * as mm from 'music-metadata';
@@ -10,6 +10,8 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CreateBookDto } from '../books/dto/create-book.dto';
+import { PurchasesService } from '../purchases/purchases.service';
+import { ListPurchasesDto, UpdatePurchaseDto } from '../purchases/dto/admin-purchases.dto';
 import { Role } from '@prisma/client';
 
 @ApiTags('Admin')
@@ -22,6 +24,7 @@ export class AdminController {
     private books: BooksService,
     private storage: StorageService,
     private prisma: PrismaService,
+    private purchases: PurchasesService,
   ) {}
 
   @Get('books')
@@ -165,6 +168,15 @@ export class AdminController {
       .replace(/-+/g, '-')
       .replace(/^-|-$/g, '');
   }
+
+  @Get('purchases')
+  listPurchases(@Query() query: ListPurchasesDto) { return this.purchases.listForAdmin(query); }
+
+  @Post('purchases/sync')
+  syncPurchases() { return this.purchases.syncWithPaystack(); }
+
+  @Patch('purchases/:id')
+  updatePurchase(@Param('id') id: string, @Body() dto: UpdatePurchaseDto) { return this.purchases.updateForAdmin(id, dto); }
 
   @Get('stats')
   async stats() {
