@@ -136,15 +136,9 @@ export class PlaybackService {
 
     await this.db.playbackSession.upsert({
       where: { userId_bookId_deviceId: { userId, bookId, deviceId } },
-      create: {
-        userId,
-        bookId,
-        deviceId,
-        chapterOrder: chapter.chapterOrder,
-        chapterProgressSec: 0,
-        lastActiveAt: new Date(),
-      },
-      update: { chapterOrder: chapter.chapterOrder, lastActiveAt: new Date() },
+      // Downloading isn't listening, so leave the saved position alone.
+      create: { userId, bookId, deviceId, lastActiveAt: new Date() },
+      update: { lastActiveAt: new Date() },
     });
 
     const safeTitle = (book.title || 'audiobook')
